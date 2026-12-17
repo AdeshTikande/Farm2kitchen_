@@ -145,6 +145,12 @@
             </div>
             <h2 id="modalTitle" style="color: #1f2937;">Login</h2>
             <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Welcome back! Please enter your details.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <p role="alert" style="color: #b91c1c;">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
             
             <form method="POST" action="{% url 'smart_login' %}">
                 {% csrf_token %}
@@ -172,6 +178,12 @@
             modalTitle.innerText = "Login as " + role;
             modal.style.display = 'flex';
         }
+
+        {% if login_open %}
+        currentRole = "{{ login_role }}";
+        modalTitle.innerText = "Login as " + currentRole;
+        modal.style.display = 'flex';
+        {% endif %}
 
         function closeLogin() {
             modal.style.display = 'none';

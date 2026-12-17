@@ -5,6 +5,7 @@ from django.contrib.auth import authenticate, login
 from django.contrib.auth.models import User
 from django.db import transaction # Important for safe database saving
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 
 # Import your models
 from .models import Farmer, Hotel, Product
@@ -13,13 +14,22 @@ from .models import Farmer, Hotel, Product
 
 # --- 1. STATIC PAGE VIEWS ---
 def home(request):
-    return render(request, 'pages/home.html')
+    return render(request, 'pages/home.html', {
+        'login_open': request.GET.get('login') in {'farmer', 'hotel'},
+        'login_role': request.GET.get('login', 'farmer').capitalize(),
+    })
 
 def login_hotel(request):
-    return render(request, "pages/login_hotel.html")
+    return render(request, 'pages/home.html', {
+        'login_open': True,
+        'login_role': 'Hotel',
+    })
 
 def login_farmer(request):
-    return render(request, "pages/login_farmer.html")
+    return render(request, 'pages/home.html', {
+        'login_open': True,
+        'login_role': 'Farmer',
+    })
 
 def register_view(request):
     return render(request, "pages/register.html")
@@ -139,38 +149,41 @@ def hotel_profile(request):
     return render(request , "pages/hotel_profile.html")
 
 def smart_login_view(request):
-    if request.method == 'POST':
-        email = request.POST.get('username')  # The input name in HTML
-        password = request.POST.get('password')
+    if request.method != 'POST':
+        return render(request, 'pages/home.html', {
+            'login_open': True,
+            'login_role': request.GET.get('role', 'farmer').capitalize(),
+        })
 
-        # 1. Check if Email/Password matches Auth User table
-        user = authenticate(request, username=email, password=password)
+    email = (request.POST.get('username') or '').strip()
+    password = request.POST.get('password') or ''
+    user = authenticate(request, username=email, password=password)
 
-        if user is not None:
-            # 2. Log them in
-            login(request, user)
+    if user is None:
+        messages.error(request, 'Invalid email or password.')
+        return render(request, 'pages/home.html', {
+            'login_open': True,
+            'login_role': 'Farmer',
+        })
 
-            # 3. Check Role & Redirect
-            # Django checks if this user ID exists in the 'farmer' table
-            if hasattr(user, 'farmer'):
-                return redirect('farmer_dashboard')
-            
-            # Django checks if this user ID exists in the 'hotel' table
-            elif hasattr(user, 'hotel'):
-                return redirect('hotel_dashboard')
-            
-            # Fallback for admins or users with no profile
-            else:
-                return redirect('home')
+    if user.is_superuser:
+        login(request, user)
+        return redirect('admin_dashboard')
+    if hasattr(user, 'farmer'):
+        login(request, user)
+        return redirect('farmer_dashboard')
+    if hasattr(user, 'hotel'):
+        login(request, user)
+        return redirect('hotel_dashboard')
 
-        else:
-            messages.error(request, "Invalid email or password.")
-            # If you are using a modal, we usually reload home 
-            # and let JS show the error, or redirect to a dedicated login page.
-            return redirect('home') 
-
-    # If someone tries to go to /login/ directly, just show home
-    return redirect('home')
+    messages.error(
+        request,
+        'This account has no farmer or hotel profile. Contact the administrator.',
+    )
+    return render(request, 'pages/home.html', {
+        'login_open': True,
+        'login_role': 'Farmer',
+    })
 
 from django.contrib.auth.decorators import user_passes_test
 
