@@ -66,8 +66,7 @@ def register_api(request):
                         full_name=full_name, 
                         farm_name=entity_name, 
                         phone=phone,
-                        email=email,
-                        password=password
+                        email=email
                     )
                     print("--- Farmer Table Updated ---")
                 
@@ -77,8 +76,7 @@ def register_api(request):
                         full_name=full_name, 
                         hotel_name=entity_name, 
                         phone=phone,
-                        email=email,
-                        password=password
+                        email=email
                     )
                     print("--- Hotel Table Updated ---")
 
@@ -202,16 +200,19 @@ def admin_dashboard(request):
     }
     return render(request, 'pages/admin_dashboard.html', context)
 
+@user_passes_test(is_superuser, login_url="/admin/login/")
 def manage_farmers(request):
     farmers = Farmer.objects.all()
     context = {'farmers': farmers}
     return render(request, 'pages/manage_farmers.html', context)
 
+@user_passes_test(is_superuser, login_url="/admin/login/")
 def manage_hotels(request):
     hotels = Hotel.objects.all()
     context = {'hotels': hotels}
     return render(request, 'pages/manage_hotels.html', context)
 
+@user_passes_test(is_superuser, login_url="/admin/login/")
 def add_farmers(request):
     if request.method == 'POST':
         full_name = request.POST.get('full_name')
@@ -229,14 +230,14 @@ def add_farmers(request):
             full_name=full_name,
             farm_name=farm_name,
             phone=phone,
-            email=email,
-            password=password
+            email=email
         )
 
         return redirect('manage_farmers')
 
     return render(request, 'pages/add_farmers.html')
 
+@user_passes_test(is_superuser, login_url="/admin/login/")
 def add_hotels(request):
     if request.method == 'POST':
         full_name = request.POST.get('full_name')
@@ -254,8 +255,7 @@ def add_hotels(request):
             full_name=full_name,
             hotel_name=hotel_name,
             phone=phone,
-            email=email,
-            password=password
+            email=email
         )
 
         return redirect('manage_hotels')
@@ -290,6 +290,7 @@ from django.contrib import messages # To show error messages
 
 # ... existing views ...
 
+@user_passes_test(is_superuser, login_url="/admin/login/")
 def delete_user(request, user_id):
     # Get the user or show 404 error
     user = get_object_or_404(User, id=user_id)
@@ -310,18 +311,21 @@ def delete_user(request, user_id):
     return redirect('manage_farmers')
 
 
+@user_passes_test(is_superuser, login_url="/admin/login/")
 def manage_products(request):
     products = Product.objects.all()
     # We pass 'products' to the HTML file
     return render(request, 'pages/manage_products.html', {'products': products})
 
 # Don't forget the delete logic we added earlier!
+@user_passes_test(is_superuser, login_url="/admin/login/")
 def delete_product(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     product.delete()
     return redirect('manage_products')
 
 
+@user_passes_test(is_superuser, login_url="/admin/login/")
 def export_report(request):
     # 1. Get the time period from the URL (default to 'monthly')
     period = request.GET.get('period', 'monthly')
@@ -441,6 +445,7 @@ def add_inventory_api(request):
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=400)
 
+@login_required(login_url="login_farmer")
 def add_product_page(request):
     return render(request, 'pages/add_product.html')
 

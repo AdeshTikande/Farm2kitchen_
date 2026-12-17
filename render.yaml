@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: farm2kitchen-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && rm -f db.sqlite3 && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn farm2kitchen.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.11
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
+      - key: ALLOWED_HOSTS
+        value: .onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://*.onrender.com

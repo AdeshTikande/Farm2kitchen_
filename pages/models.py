@@ -8,7 +8,6 @@ class Farmer(models.Model):
     farm_name = models.CharField(max_length=100) # View saves 'entity_name' here
     phone = models.CharField(max_length=15)
     email = models.EmailField(default="True")
-    password = models.CharField(max_length=100, default="True") 
 
     def __str__(self):
         return self.farm_name
@@ -19,7 +18,6 @@ class Hotel(models.Model):
     hotel_name = models.CharField(max_length=100) # View saves 'entity_name' here
     phone = models.CharField(max_length=15)
     email = models.EmailField(default="True")
-    password = models.CharField(max_length=100 , default="True")
 
     def __str__(self):
         return self.hotel_name

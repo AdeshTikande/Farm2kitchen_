@@ -32,4 +32,28 @@ The main objective of Farm2Kitchen is to eliminate middlemen between farmers and
 ## How to Run the Project
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-username/farm2kitchen.git
+   git clone https://github.com/AdeshTikande/Farm2kitchen_.git
+   ```
+2. Install dependencies and run the local development server:
+   ```bash
+   cd Farm2kitchen_
+   python -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   export DEBUG=True
+   python manage.py migrate
+   python manage.py runserver
+   ```
+
+## Render demo deployment
+
+The `render.yaml` Blueprint config builds a free demo service. It generates a
+production `SECRET_KEY`, disables Django debug mode, and serves static assets
+with WhiteNoise. The deployment intentionally removes the checked-in SQLite
+database and runs migrations against a fresh database. Render's free filesystem
+is temporary, so accounts and orders may reset after a restart or redeploy; do
+not use this demo for real transactions.
+
+To deploy, create a new Blueprint in Render and select this repository. For
+persistent customer and order data, use a managed database and a paid plan
+instead of this demo configuration.
